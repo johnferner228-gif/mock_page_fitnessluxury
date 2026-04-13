@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="12-week custom fitness program. Your body. Your rules.">
+  <title>YOUR BODY. YOUR RULES. 12 WEEKS.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── TOKENS ─────────────────────────────── */
+    :root {
+      --black:      #0A0A0A;
+      --ivory:      #F5F0E8;
+      --gold:       #C9A84C;
+      --gray-mid:   #2A2A2A;
+      --gray-light: #E8E3DA;
+      --glass:      rgba(245,240,232,0.03);
+
+      --ff-display: 'Bebas Neue', sans-serif;
+      --ff-body:    'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      --fs-h1:   clamp(3.5rem, 10vw, 9rem);
+      --fs-h2:   clamp(2rem,   5vw,  4rem);
+      --fs-body: clamp(1rem,   1.2vw, 1.15rem);
+
+      --sp-xs: 0.5rem;
+      --sp-sm: 1rem;
+      --sp-md: 2rem;
+      --sp-lg: 4rem;
+      --sp-xl: 8rem;
+
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --gold-line: 1px solid rgba(201,168,76,0.3);
+    }
+
+    /* ── RESET ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; cursor: none; }
+    body {
+      background: var(--black);
+      color: var(--ivory);
+      font-family: var(--ff-body);
+      font-size: var(--fs-body);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ──────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-size: 400px 400px;
+    }
+
+    /* ── CUSTOM CURSOR ──────────────────────── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--ivory);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%,-50%);
+      mix-blend-mode: difference;
+      transition: width .25s var(--ease-expo), height .25s var(--ease-expo);
+    }
+    #cursor.hover { width: 38px; height: 38px; }
+
+    /* ── UTILITIES ──────────────────────────── */
+    .section-line { width: 100%; height: 1px; background: var(--gold); opacity: .3; }
+
+    .label {
+      display: block;
+      font-size: .65rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: var(--sp-md);
+    }
+
+    /* ── MASK REVEAL ────────────────────────── */
+    .mask { overflow: hidden; display: block; }
+    .mask > * {
+      display: block;
+      transform: translateY(105%);
+      transition: transform .9s var(--ease-expo);
+    }
+    .mask.on > * { transform: translateY(0); }
+
+    /* ── FADE UP ────────────────────────────── */
+    .fu {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .8s var(--ease-expo), transform .8s var(--ease-expo);
+    }
+    .fu.on { opacity: 1; transform: translateY(0); }
+
+    /* ════════════════════════════════════════
+       §01 HERO
+    ════════════════════════════════════════ */
+    .hero {
+      min-height: 100svh;
+      padding: var(--sp-lg);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      position: relative;
+    }
+
+    /* Clock bar */
+    .clocks {
+      display: flex;
+      gap: var(--sp-md);
+      align-items: center;
+      padding-bottom: var(--sp-lg);
+    }
+    .clock-city {
+      display: block;
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: .65;
+    }
+    .clock-time {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      letter-spacing: .1em;
+      color: var(--ivory);
+      opacity: .45;
+    }
+    .clock-sep { width: 1px; height: 1.8rem; background: var(--gray-mid); }
+
+    /* Content grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: var(--sp-lg);
+      align-items: end;
+      padding-bottom: var(--sp-xl);
+    }
+    .hero-h1 { font-family: var(--ff-display); font-size: var(--fs-h1); line-height: .92; letter-spacing: .02em; }
+    .hero-sub { align-self: end; }
+    .hero-sub p {
+      font-size: clamp(.9rem, 1.1vw, 1.05rem);
+      color: var(--gray-light);
+      max-width: 340px;
+      line-height: 1.75;
+      margin-bottom: var(--sp-md);
+    }
+
+    /* CTA */
+    .btn-fill {
+      display: inline-block;
+      padding: .95rem 2.5rem;
+      background: var(--gold);
+      color: var(--black);
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      letter-spacing: .15em;
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      transition: background .2s, color .2s;
+      cursor: none;
+    }
+    .btn-fill:hover { background: transparent; color: var(--gold); }
+
+    /* Bg number */
+    .hero-bg-num {
+      position: absolute;
+      right: var(--sp-lg);
+      bottom: var(--sp-lg);
+      font-family: var(--ff-display);
+      font-size: clamp(8rem, 20vw, 22rem);
+      color: var(--gray-mid);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: -.02em;
+    }
+
+    /* ════════════════════════════════════════
+       §02 FRICTION
+    ════════════════════════════════════════ */
+    .friction { padding: var(--sp-xl) var(--sp-lg); }
+
+    .friction-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: var(--sp-xl);
+      margin-top: var(--sp-lg);
+      align-items: start;
+    }
+    .friction-title { font-family: var(--ff-display); font-size: var(--fs-h2); line-height: .95; }
+
+    .cards { display: flex; flex-direction: column; gap: var(--sp-sm); }
+    .card {
+      padding: 1.5rem;
+      background: var(--glass);
+      border: 1px solid rgba(201,168,76,.15);
+      transition: border-color .3s;
+    }
+    .card:hover { border-color: rgba(201,168,76,.45); }
+    .card h3 { font-family: var(--ff-display); font-size: 1.15rem; letter-spacing: .1em; margin-bottom: .35rem; }
+    .card p { font-size: .88rem; color: var(--gray-light); opacity: .65; line-height: 1.55; }
+
+    /* ════════════════════════════════════════
+       §03 FRAMEWORK
+    ════════════════════════════════════════ */
+    .framework { padding: var(--sp-xl) var(--sp-lg); }
+
+    .fw-header {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: var(--sp-lg);
+      align-items: end;
+      margin-bottom: var(--sp-xl);
+    }
+    .fw-intro { font-size: .9rem; color: var(--gray-light); opacity: .55; max-width: 360px; line-height: 1.75; }
+
+    .fw-list { list-style: none; }
+    .fw-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 1.75rem 0;
+      border-bottom: var(--gold-line);
+      cursor: none;
+    }
+    .fw-item:first-child { border-top: var(--gold-line); }
+    .fw-main { display: flex; align-items: center; gap: var(--sp-md); }
+    .fw-num { font-family: var(--ff-display); font-size: .9rem; color: var(--gold); opacity: .45; min-width: 2rem; }
+    .fw-text {
+      font-family: var(--ff-display);
+      font-size: clamp(1.3rem, 2.5vw, 2.1rem);
+      letter-spacing: .04em;
+      transition: color .3s;
+    }
+    .fw-why {
+      font-size: .75rem;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateX(10px);
+      transition: opacity .3s, transform .3s;
+      text-align: right;
+      max-width: 180px;
+      letter-spacing: .06em;
+    }
+    .fw-item:hover .fw-text { color: var(--gold); }
+    .fw-item:hover .fw-why  { opacity: 1; transform: translateX(0); }
+
+    /* ════════════════════════════════════════
+       §04 SOCIAL PROOF
+    ════════════════════════════════════════ */
+    .social { padding: var(--sp-xl) var(--sp-lg); }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-md);
+      margin-top: var(--sp-xl);
+    }
+    .testi {
+      padding: var(--sp-lg);
+      background: var(--glass);
+      border: 1px solid var(--gray-mid);
+    }
+    .testi:last-child { margin-top: var(--sp-lg); }
+    .testi-idx { display: block; font-family: var(--ff-display); font-size: .75rem; color: var(--gold); letter-spacing: .2em; margin-bottom: var(--sp-md); }
+    .testi-quote { font-size: clamp(1.05rem, 1.8vw, 1.55rem); font-weight: 300; font-style: italic; line-height: 1.45; margin-bottom: var(--sp-md); }
+    .testi-author { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gray-light); opacity: .45; }
+
+    /* ════════════════════════════════════════
+       §05 FOOTER CTA
+    ════════════════════════════════════════ */
+    .footer-cta { padding: var(--sp-xl) var(--sp-lg); }
+
+    .scarcity {
+      font-size: .68rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: var(--sp-lg);
+    }
+
+    .footer-hl {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 8vw, 8rem);
+      line-height: .9;
+      margin-bottom: var(--sp-xl);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      padding: 1.2rem 3rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--ff-display);
+      font-size: 1.3rem;
+      letter-spacing: .18em;
+      text-decoration: none;
+      cursor: none;
+      transition: background .25s, color .25s;
+    }
+    .btn-ghost:hover { background: var(--gold); color: var(--black); }
+
+    .footer-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      padding-top: var(--sp-lg);
+      border-top: var(--gold-line);
+      margin-top: var(--sp-xl);
+    }
+    .footer-legal { font-size: .72rem; color: var(--gray-light); opacity: .3; letter-spacing: .04em; max-width: 300px; }
+    .footer-links { display: flex; justify-content: flex-end; gap: var(--sp-md); }
+    .footer-links a {
+      font-size: .68rem; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--gray-light); opacity: .35; text-decoration: none; cursor: none;
+      transition: opacity .2s;
+    }
+    .footer-links a:hover { opacity: .8; }
+
+    /* ════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      :root { --sp-lg: 1.5rem; --sp-xl: 4rem; }
+      html { cursor: auto; }
+      #cursor { display: none; }
+
+      .hero-grid      { grid-template-columns: 1fr; padding-bottom: var(--sp-lg); }
+      .hero-sub       { align-self: start; }
+      .hero-bg-num    { display: none; }
+      .clocks         { flex-wrap: wrap; gap: var(--sp-sm); }
+      .friction-grid  { grid-template-columns: 1fr; gap: var(--sp-lg); }
+      .fw-header      { grid-template-columns: 1fr; }
+      .fw-why         { display: none; }
+      .testi-grid     { grid-template-columns: 1fr; }
+      .testi:last-child { margin-top: 0; }
+      .footer-bottom  { grid-template-columns: 1fr; gap: var(--sp-md); }
+      .footer-links   { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+
+<!-- ════════════════════════════════════════
+     §01 — HERO
+════════════════════════════════════════ -->
+<section class="hero">
+  <!-- Live clocks -->
+  <div class="clocks">
+    <div>
+      <span class="clock-city">London</span>
+      <span class="clock-time" id="c-lon">—</span>
+    </div>
+    <div class="clock-sep"></div>
+    <div>
+      <span class="clock-city">New York</span>
+      <span class="clock-time" id="c-nyc">—</span>
+    </div>
+    <div class="clock-sep"></div>
+    <div>
+      <span class="clock-city">Sydney</span>
+      <span class="clock-time" id="c-syd">—</span>
+    </div>
+  </div>
+
+  <!-- Hero content -->
+  <div class="hero-grid">
+    <div>
+      <h1 class="hero-h1">
+        <span class="mask"><span>YOUR BODY.</span></span>
+        <span class="mask"><span>YOUR RULES.</span></span>
+        <span class="mask"><span>12 WEEKS.</span></span>
+      </h1>
+    </div>
+    <div class="hero-sub fu">
+      <p>Most programs are built for someone else. This one is built around you — your schedule, your limits, your goals.</p>
+      <a href="PLACEHOLDER_CLAIM_SPOT_URL" class="btn-fill">CLAIM YOUR SPOT</a>
+    </div>
+  </div>
+
+  <span class="hero-bg-num" aria-hidden="true">12</span>
+</section>
+
+<div class="section-line"></div>
+
+<!-- ════════════════════════════════════════
+     §02 — THE BARRIERS
+════════════════════════════════════════ -->
+<section class="friction">
+  <span class="label fu">02 — The Barriers</span>
+  <div class="friction-grid">
+    <div>
+      <h2 class="friction-title mask"><span>WHAT<br>HOLDS<br>YOU<br>BACK.</span></h2>
+    </div>
+    <div class="cards">
+      <div class="card fu">
+        <h3>GENERIC PLANS</h3>
+        <p>Programs that ignore your unique physiology.</p>
+      </div>
+      <div class="card fu">
+        <h3>NO ACCOUNTABILITY</h3>
+        <p>Nobody checks if you actually show up.</p>
+      </div>
+      <div class="card fu">
+        <h3>ZERO ADAPTATION</h3>
+        <p>The same static plan from week 1 to 12.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-line"></div>
+
+<!-- ════════════════════════════════════════
+     §03 — THE SYSTEM
+════════════════════════════════════════ -->
+<section class="framework">
+  <span class="label fu">03 — The System</span>
+  <div class="fw-header">
+    <div>
+      <h2 class="mask"><span>HOW IT<br>WORKS.</span></h2>
+    </div>
+    <p class="fw-intro fu">Five pillars engineered for one outcome — a body and a lifestyle that works with your life, not against it.</p>
+  </div>
+
+  <ul class="fw-list">
+    <li class="fw-item fu">
+      <div class="fw-main">
+        <span class="fw-num">01</span>
+        <span class="fw-text">Custom 12-Week Training Architecture</span>
+      </div>
+      <span class="fw-why">Built from your baseline</span>
+    </li>
+    <li class="fw-item fu">
+      <div class="fw-main">
+        <span class="fw-num">02</span>
+        <span class="fw-text">Weekly Voice-Note Deep Dives</span>
+      </div>
+      <span class="fw-why">Zero missed feedback</span>
+    </li>
+    <li class="fw-item fu">
+      <div class="fw-main">
+        <span class="fw-num">03</span>
+        <span class="fw-text">Nutrition Framework — Zero Restrictions</span>
+      </div>
+      <span class="fw-why">Sustainable by design</span>
+    </li>
+    <li class="fw-item fu">
+      <div class="fw-main">
+        <span class="fw-num">04</span>
+        <span class="fw-text">Direct Priority WhatsApp Access</span>
+      </div>
+      <span class="fw-why">Real answers, not templates</span>
+    </li>
+    <li class="fw-item fu">
+      <div class="fw-main">
+        <span class="fw-num">05</span>
+        <span class="fw-text">Monthly Bio-Feedback Adjustments</span>
+      </div>
+      <span class="fw-why">Adapts as you evolve</span>
+    </li>
+  </ul>
+</section>
+
+<div class="section-line"></div>
+
+<!-- ════════════════════════════════════════
+     §04 — RESULTS
+════════════════════════════════════════ -->
+<section class="social">
+  <span class="label fu">04 — Results</span>
+  <div class="testi-grid">
+    <div class="testi fu">
+      <span class="testi-idx">01</span>
+      <p class="testi-quote">"Lost 11kg in 10 weeks. More importantly, I actually enjoyed the process."</p>
+      <span class="testi-author">James R. — London</span>
+    </div>
+    <div class="testi fu">
+      <span class="testi-idx">02</span>
+      <p class="testi-quote">"Finally a coach who adjusts when life gets in the way."</p>
+      <span class="testi-author">Sarah M. — Sydney</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-line"></div>
+
+<!-- ════════════════════════════════════════
+     §05 — FOOTER CTA
+════════════════════════════════════════ -->
+<section class="footer-cta">
+  <p class="scarcity fu" id="scarcity">ONLY — SPOTS LEFT THIS MONTH</p>
+
+  <div>
+    <h2 class="footer-hl mask"><span>LIMITED<br>TO 8 SLOTS.</span></h2>
+  </div>
+
+  <div class="fu" style="margin-bottom:var(--sp-xl)">
+    <a href="PLACEHOLDER_APPLY_URL" class="btn-ghost">APPLY NOW →</a>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-legal">Strictly limited intake. Selection by application only.</p>
+    <nav class="footer-links">
+      <a href="PLACEHOLDER_PRIVACY_URL">Privacy</a>
+      <a href="PLACEHOLDER_TERMS_URL">Terms</a>
+      <a href="PLACEHOLDER_CONTACT_URL">Contact</a>
+    </nav>
+  </div>
+</section>
+
+<script>
+  /* ── CURSOR ───────────────────────────── */
+  const cur = document.getElementById('cursor');
+  let mx = 0, my = 0, cx = 0, cy = 0;
+
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  (function loop() {
+    cx += (mx - cx) * .18;
+    cy += (my - cy) * .18;
+    cur.style.left = cx + 'px';
+    cur.style.top  = cy + 'px';
+    requestAnimationFrame(loop);
+  })();
+
+  document.querySelectorAll('a, button, .fw-item, .card').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('hover'));
+  });
+
+  /* ── LIVE CLOCKS ─────────────────────── */
+  const fmt = tz => new Date().toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+  const tick = () => {
+    document.getElementById('c-lon').textContent = fmt('Europe/London');
+    document.getElementById('c-nyc').textContent = fmt('America/New_York');
+    document.getElementById('c-syd').textContent = fmt('Australia/Sydney');
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  /* ── SCARCITY ────────────────────────── */
+  const n = Math.floor(Math.random() * 2) + 2; // 2 or 3
+  document.getElementById('scarcity').textContent = `ONLY ${n} SPOTS LEFT THIS MONTH`;
+
+  /* ── REVEAL ANIMATIONS ───────────────── */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: .12, rootMargin: '0px 0px -50px 0px' });
+
+  // Stagger .fu elements within each section
+  document.querySelectorAll('section').forEach(sec => {
+    sec.querySelectorAll('.fu').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 0.1}s`;
+      io.observe(el);
+    });
+    sec.querySelectorAll('.mask').forEach(el => io.observe(el));
+  });
+
+  // Hero fires immediately on load
+  const heroMasks = document.querySelectorAll('.hero .mask');
+  const heroFu    = document.querySelector('.hero .fu');
+
+  setTimeout(() => {
+    heroMasks.forEach((el, i) => setTimeout(() => el.classList.add('on'), i * 130));
+    setTimeout(() => heroFu?.classList.add('on'), 450);
+  }, 80);
+</script>
+</body>
+</html>
